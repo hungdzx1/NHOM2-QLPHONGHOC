@@ -93,7 +93,7 @@
         <a class="active" href="/admin">Home</a>
         <a href="/create-rooms">Create New Data</a>
         <a href="">Duyệt Phòng</a>
-        <a href="">QLTK</a>
+        <a href="ql-taikhoan">QLTK</a>
     </div>
     <div class="table-display">
         <table>
@@ -116,8 +116,10 @@
                         <%= room.createBy %>
                     </td>
                     <td>
-                        <a href="">Edit</a>
-                        <a href="">Delete</a>
+                        <a href="/update-rooms/<%= room.idRooms %>">Edit</a>
+                        <a href="/delete-room/<%= room.idRooms %>" onclick="return confirm('Bạn có chắc muốn xóa phòng này không?')">
+                            Delete
+                        </a>
                     </td>
                 </tr>
 

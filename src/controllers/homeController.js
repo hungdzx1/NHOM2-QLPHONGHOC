@@ -5,6 +5,13 @@ const {
   creatNewRooms,
   checkAccount,
   getUserByID,
+  getFullAcc,
+  getUserByUS,
+  CreateAcc,
+  getRoomByID,
+  UpdateRooms,
+  DeleteRoomById,
+  GetRoomByName,
 } = require("../services/CRUD");
 
 const getLogin = (req, res) => {
@@ -12,9 +19,18 @@ const getLogin = (req, res) => {
 };
 
 const getAdmin = async (req, res) => {
-  let room = await getAllRooms();
-  // console.log(">>> Check: ", room);
-  return res.render("adminPage.ejs", { listRooms: room });
+  try {
+    let room = await getAllRooms();
+    return res.status(200).json({
+      status: "success",
+      message: "Done",
+      data: room
+    });
+  } catch (error) {
+    return res.status(500).json({
+      message: "Lỗi"
+    });
+  }  
 };
 
 const postRooms = async (req, res) => {
@@ -25,20 +41,37 @@ const postNewRooms = async (req, res) => {
   let Name = req.body.RName;
   let CreateBy = req.session.user.id;
 
+  let check = await GetRoomByName(Name);
+  
+  if(check.length > 0){
+    return res.send("Rooms Existed!")
+  }
+
   await creatNewRooms(Name, CreateBy);
 
   return res.redirect("/admin");
 };
 
 const postLogin = async (req, res) => {
-  const {username, password} = req.body;
+  const { username, password } = req.body;
+
+  if(!username || !password){
+    return res.status(400).json({ message: "Thiếu thông tin" });
+  }
 
   let user = await checkAccount(username, password);
 
-  console.log(">>> CHECK : ", username, password);
 
   if (!user) {
-    return res.send("Sai TK OR MK!");
+    return res.status(401).json({
+      message: "Tài khoản không tồn tại!",
+    })
+  }
+
+  if(user.passWord !== password){
+    return res.status(401).json({
+      message: "Sai mật khẩu!",
+    })
   }
 
   req.session.user = {
@@ -47,12 +80,66 @@ const postLogin = async (req, res) => {
     role: user.role,
   };
 
-  if(req.session.user.role === "ADMIN"){
-    return res.redirect("/admin");
-  }
+  return res.status(200).json({
+    message: "Đăng nhập thành công!",
+    role: user.role,
+  })
 
-  return res.redirect("/dashboard");
 };
+
+const AdQLTK = async (req, res) => {
+  let acc = await getFullAcc();
+  return res.render("createAcc.ejs", { Acount: acc });
+};
+
+const Register = async (req, res) => {
+  try {
+    const { cusername, cpass, role } = req.body;
+
+    let check = await getUserByUS(cusername);
+
+    if (check.length > 0) {
+      return res.send("Username already existed!");
+    }
+
+    const userRole = role ? role : "USER";
+
+    await CreateAcc(cusername, cpass, userRole);
+
+    // res.send("SUCCESSS!");
+
+    return res.redirect("/ql-taikhoan");
+  } catch (err) {
+      console.log(err);
+      return res.status(500).send("Server error");
+  }
+};
+
+const getUpdateR = async (req, res) => {
+  let id = req.params.idr;
+
+  let room = await getRoomByID (id);
+
+  return res.render('edit.ejs', {room: room});
+
+}
+
+const UpdateR = async (req, res) => {
+  let id = req.params.idr;
+  let nameRooms = req.body.RName;
+  let stt = req.body.stt;
+
+  await UpdateRooms(id, nameRooms, stt);
+
+  return res.redirect('/admin');
+}
+
+const DeleteR = async (req, res) => {
+  let id = req.params.idr;
+  await DeleteRoomById(id);
+
+  return res.redirect('/admin');
+}
 
 module.exports = {
   getLogin,
@@ -60,4 +147,9 @@ module.exports = {
   postRooms,
   postNewRooms,
   postLogin,
+  AdQLTK,
+  Register,
+  getUpdateR,
+  UpdateR,
+  DeleteR,
 };
