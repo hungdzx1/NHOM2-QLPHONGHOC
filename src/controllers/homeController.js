@@ -18,23 +18,36 @@ const getLogin = (req, res) => {
   return res.render("login.ejs");
 };
 
+const Dashboard = async (req, res) => {
+  try {
+    let room = await getAllRooms();
+    return res.render("dashboard.ejs", {Rooms: room});
+  } catch (error) {
+    res.render("404.ejs");
+  }
+}
+
+const Searching = async (req, res) => {
+  try {
+    let name = req.query.name;
+    let room = await GetRoomByName(name);
+    return res.render("searching.ejs", {Rooms: room});
+  } catch (error) {
+    return res.render("404.ejs");
+  }
+}
+
 const getAdmin = async (req, res) => {
   try {
     let room = await getAllRooms();
-    return res.status(200).json({
-      status: "success",
-      message: "Done",
-      data: room
-    });
+    return res.render("admin.ejs", {Rooms: room});
   } catch (error) {
-    return res.status(500).json({
-      message: "Lỗi"
-    });
+    return res.render("404.ejs");
   }  
 };
 
 const postRooms = async (req, res) => {
-  return res.render("createRooms.ejs");
+  return res.render("create-room.ejs");
 };
 
 const postNewRooms = async (req, res) => {
@@ -120,7 +133,7 @@ const getUpdateR = async (req, res) => {
 
   let room = await getRoomByID (id);
 
-  return res.render('edit.ejs', {room: room});
+  return res.render('update-room.ejs', {Rooms: room});
 
 }
 
@@ -152,4 +165,5 @@ module.exports = {
   getUpdateR,
   UpdateR,
   DeleteR,
+  Dashboard, Searching,
 };

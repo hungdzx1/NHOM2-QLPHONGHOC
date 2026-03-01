@@ -21,8 +21,8 @@ configSession(app);
 app.use(express.json()) //convert data to json
 app.use(express.urlencoded({extended: true})) //for form data
 
-RestAPIs(app);
-// app.use('/', webRoutes); 
+// RestAPIs(app);
+app.use('/', webRoutes); 
 
 app.listen(port, () => {
   console.log(`Example app listening on port ${port}`)

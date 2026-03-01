@@ -10,6 +10,7 @@ const {
   getUpdateR,
   UpdateR,
   DeleteR,
+  Dashboard, Searching,
 } = require("../controllers/homeController");
 
 const {
@@ -40,7 +41,10 @@ router.get('/update-rooms/:idr', getUpdateR);
 
 router.post('/results-update/:idr', UpdateR);
 
-router.get('/delete-room/:idr', DeleteR)
+router.get('/delete-room/:idr', DeleteR);
 
+router.get('/dashboard', Dashboard);
+
+router.get('/searching', Searching);
 
 module.exports = router;

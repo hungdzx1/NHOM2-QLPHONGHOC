@@ -294,6 +294,9 @@ const BookingRooms = async (req, res) => {
   }
 };
 
+
+
+
 module.exports = {
   getAdmin,
   postNewRooms,

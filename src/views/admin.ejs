@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <div class="head">
+                <div class="logo">
+                    <img src="/img/logo.webp" alt="">
+                </div>
+                <div class="avt-user">
+                    <img src="/img/avt.jpg" alt="">
+                </div>
+            </div>
+        </header>
+
+        <main>
+            <div class="main">
+                <div class="sidebar">
+                    <ul>
+                        <li class="active"><a href="/admin">Dashboard</a></li>
+                        <li><a href="/create-rooms">Tạo Phòng Mới</a></li>
+
+                    </ul>
+                </div>
+
+                <div class="search-rooms">
+                    <form action="/searching" method="GET">
+                        <input type="text" name="name" placeholder="Tìm kiếm phòng...(VD: A7-102)">
+                        <button type="submit">Tìm kiếm</button>
+                    </form>
+                </div>
+
+                <div class="content">
+                    <% Rooms.forEach(function(room) { %>
+
+                     <div class="rooms">
+                        <div class="head-room">
+                            <h2> <%= room.roomName %> </h2>
+                        </div>
+                        <div class="act">
+                            <form action="/update-rooms/<%= room.idRooms %>" method="GET">
+                                <button>Sửa</button>
+                            </form>
+                            <form action="/delete-room/<%= room.idRooms %>" onclick="return confirm('Bạn có chắc muốn xóa phòng này không?')">
+                                <button>Xóa</button>
+                            </form>
+                        </div>
+                    </div>                        
+
+                    <% }); %>
+                    
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+
+</html>
